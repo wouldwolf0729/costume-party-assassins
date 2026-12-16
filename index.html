@@ -187,6 +187,16 @@ button.guest{cursor:pointer}button.guest:hover{background:rgba(255,255,255,.9)}
 .note-item .nhead{display:flex;align-items:center;gap:7px;font-weight:900}
 .note-item svg{width:24px;height:28px}
 .note-item select{width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:9px;background:#fff;padding:6px;font-weight:700;color:var(--ink)}
+.note-item .nhead{flex-wrap:wrap}
+.note-item.mine{background:linear-gradient(160deg,#e1bee7,#f3e5f5);border:3px solid var(--main);box-shadow:inset 0 0 0 2px #fff,0 3px 10px rgba(74,17,104,.35);padding:6px 8px}
+.note-item.mine .nroom{color:var(--main-d)}
+.mine-badge{display:inline-block;background:var(--gold);color:#4e2c00;border:1.5px solid var(--main-d);border-radius:999px;padding:0 9px;font-size:.74rem;font-weight:900;line-height:1.6;white-space:nowrap}
+.note-item.mine select{background:var(--main);border-color:var(--main-d);color:#fff;font-weight:900;opacity:1;-webkit-text-fill-color:#fff}
+.note-item.mine-dead{background:linear-gradient(160deg,#eceff1,#cfd8dc);border:3px dashed #78909c;box-shadow:none;color:#455a64}
+.note-item.mine-dead svg{filter:grayscale(.9);opacity:.65}
+.note-item.mine-dead .nname{text-decoration:line-through}
+.note-item.mine-dead .mine-badge{background:#546e7a;border-color:#37474f;color:#fff}
+.note-item.mine-dead select{background:#78909c;border-color:#546e7a}
 .counter-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
 .counter{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:900}
 .counter b{color:var(--main);font-size:1.15rem}
@@ -888,7 +898,7 @@ function diceHTML(v){
  return '<div class="dice-show"><div class="die pop" style="background:'+r.hex+';color:'+(v.dice===3?"#4e2c00":"#fff")+'">'+r.colorName+'色</div><span>移動客人進出'+roomLabel(v.dice)+'</span></div>';}
 function guestHTML(v,g,pickable){
  var mine=(v.myGuestIds||[]).indexOf(g.id)>=0;
- var note=C.notes[g.id];
+ var note=mine?undefined:C.notes[g.id];
  var noteTag="";
  if(note==="innocent")noteTag='<span class="note-tag">筆記：無辜</span>';
  else if(note!==undefined&&note!==""&&v.seats[+note])noteTag='<span class="note-tag">疑似 '+esc(v.seats[+note].name)+'</span>';
@@ -1033,9 +1043,19 @@ function bottomHTML(v){
   '<span class="counter">你送回家 <b>'+v.mySendHomeUsed+'/'+SEND_HOME_MAX+'</b></span></div></div>';
  /* notes */
  html+='<div class="card"><h2>私人筆記（只有你看得到）</h2>'+
- '<p class="muted small" style="margin:0;line-height:1.65">標記你懷疑哪位客人是哪位玩家。提示：動手刺殺的人，當時一定和受害者同房。</p>'+
+ '<p class="muted small" style="margin:0;line-height:1.65">紫色粗框、標「★是我」的格子是你的秘密身份，不用標記；其他客人標記你懷疑是哪位玩家。提示：動手刺殺的人，當時一定和受害者同房。</p>'+
  '<div class="notes-grid">';
- v.guests.filter(function(g){return g.alive;}).forEach(function(g){
+ v.guests.filter(function(g){return g.alive||myIds.indexOf(g.id)>=0;}).forEach(function(g){
+  var mine=myIds.indexOf(g.id)>=0;
+  if(mine){
+   var dead=!g.alive;
+   var where=dead?(g.corpse?roomLabel(g.room)+"・屍體":"已離場"):roomLabel(g.room);
+   html+='<div class="note-item mine'+(dead?" mine-dead":"")+'"><div class="nhead">'+meepleSVG(g.id)+
+   '<span class="nname">'+guestName(g.id)+'</span>'+
+   '<span class="mine-badge">'+(dead?"★是我（已死）":"★是我")+'</span>'+
+   '<span class="muted small nroom">'+where+'</span></div>'+
+   '<select disabled aria-label="筆記 '+guestName(g.id)+'（你的秘密身份）"><option selected>'+(dead?"是我（已死）":"是我")+'</option></select></div>';
+   return;}
   var cur=C.notes[g.id]==null?"":String(C.notes[g.id]);
   var opts='<option value="">未標記</option><option value="innocent"'+(cur==="innocent"?" selected":"")+'>無辜客人</option>';
   v.seats.forEach(function(s,i){
