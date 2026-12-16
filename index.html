@@ -135,6 +135,10 @@ button.guest{cursor:pointer}button.guest:hover{background:rgba(255,255,255,.9)}
 .guest.sel{border-color:#d32f2f;background:#fff;outline:3px solid #d32f2f;outline-offset:1px;transform:translateY(-3px)}
 .guest.mine{box-shadow:0 0 0 2.5px #6a1b9a inset}
 .guest .mine-tag{background:#6a1b9a;color:#fff;border-radius:999px;font-size:.62rem;padding:0 7px;line-height:1.5}
+.guest.corpse{background:rgba(38,50,56,.28);opacity:.82}
+.guest.corpse svg{transform:rotate(-78deg);filter:grayscale(.9);opacity:.7}
+.guest.corpse .gname{color:#37474f;text-decoration:line-through}
+.guest .corpse-tag{background:#263238;color:#fff;border-radius:999px;font-size:.62rem;padding:0 7px;line-height:1.5}
 .guest .note-tag{background:#37474f;color:#ffd54f;border-radius:999px;font-size:.62rem;padding:0 7px;line-height:1.5;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty-room{color:rgba(0,0,0,.45);font-weight:700;font-size:.85rem;margin-top:14px;text-align:center;max-width:140px}
 .room-tile.tr .empty-room,.room-tile.br .empty-room{margin-left:auto}
@@ -239,7 +243,7 @@ function hostInit(code,solo,name){
  stopHostTimers();
  H={code:code,solo:!!solo,phase:"lobby",settings:{total:4,botFill:true,diff:"medium"},
  seats:[newSeat(name,false,"host")],countdown:null,cdTimer:null,botTimer:null,
- guests:[],deck:[],turn:0,step:"roll",dice:null,sendHomeUsed:0,history:[],log:[],event:"",eventKind:"",winners:null,turnCount:0};
+ guests:[],deck:[],turn:0,step:"roll",dice:null,history:[],log:[],event:"",eventKind:"",winners:null,turnCount:0};
  conns={};}
 function humanCount(){return H.seats.filter(function(s){return !s.bot;}).length;}
 function aliveSeats(){return H.seats.map(function(s,i){return i;}).filter(function(i){return H.seats[i].alive;});}
@@ -267,13 +271,13 @@ function startGame(){
  for(var i=0;i<botsNeeded;i++)H.seats.push(newSeat(pool[i%pool.length]+"（機器人）",true,null));
  /* 20 guests, 4 per room random */
  var ids=shuffle(GUESTS.map(function(_,k){return k;}));
- H.guests=GUESTS.map(function(_,k){return{id:k,room:-1,alive:true};});
+ H.guests=GUESTS.map(function(_,k){return{id:k,room:-1,alive:true,corpse:false};});
  ids.forEach(function(gid,pos){H.guests[gid].room=Math.floor(pos/4);});
  /* identity cards: each player draws 1 secret, rest is deck */
  var cards=shuffle(GUESTS.map(function(_,k){return k;}));
  H.seats.forEach(function(s){s.guestId=cards.pop();s.alive=true;s.sendHomeUsed=0;s.ready=false;});
  H.deck=cards; /* top = end of array */
- H.sendHomeUsed=0;H.history=[];H.dice=null;H.step="roll";H.winners=null;H.turnCount=0;
+ H.history=[];H.dice=null;H.step="roll";H.winners=null;H.turnCount=0;
  H.turn=Math.floor(Math.random()*H.seats.length);
  H.phase="play";
  logEvent("化妝舞會開始！20 位客人在 5 間房裡，你的身份只有你自己知道。"+H.seats[H.turn].name+" 先擲骰。");
@@ -315,7 +319,16 @@ function doRoll(idx){
  var s=H.seats[idx];
  if(f==="black"){
   H.step="black";
-  logEvent(s.name+" 擲到黑色！要刺殺同房的客人，或送一位客人回家（全場已用 "+H.sendHomeUsed+"/"+SEND_HOME_MAX+" 次）。");
+  var myRoom=H.guests[s.guestId].room;
+  var others=guestsInRoom(myRoom).filter(function(gid){return gid!==s.guestId;});
+  if(s.sendHomeUsed>=SEND_HOME_MAX&&!others.length)
+   logEvent(s.name+" 擲到黑色！送客人回家已用滿 "+SEND_HOME_MAX+" 次，同房只剩自己，強制自殺淘汰。");
+  else if(s.sendHomeUsed>=SEND_HOME_MAX)
+   logEvent(s.name+" 擲到黑色！送客人回家已用滿 "+SEND_HOME_MAX+" 次，必須刺殺同房其他客人。");
+  else if(!others.length)
+   logEvent(s.name+" 擲到黑色！同房只剩自己，沒有其他客人可刺殺；可送客人回家（"+s.name+" 已用 "+s.sendHomeUsed+"/"+SEND_HOME_MAX+" 次），否則強制自殺淘汰。");
+  else
+   logEvent(s.name+" 擲到黑色！要刺殺同房其他客人，或送一位客人回家（每位玩家最多 "+SEND_HOME_MAX+" 次，"+s.name+" 已用 "+s.sendHomeUsed+"/"+SEND_HOME_MAX+" 次）。");
   broadcast();scheduleBots();return null;}
  H.step="move";
  if(legalMoves(f).length===0){
@@ -337,27 +350,29 @@ function doKill(idx,gid){
  if(!g||!g.alive)return "這位客人已不在場上。";
  var myGuest=H.guests[s.guestId];
  if(g.room!==myGuest.room)return "只能刺殺與你同房的客人。";
+ var others=guestsInRoom(myGuest.room).filter(function(gid2){return gid2!==s.guestId;});
+ if(gid===s.guestId&&others.length)return "刺殺只能選同房其他客人，不能選自己。";
  var roomGuests=guestsInRoom(myGuest.room);
  H.history.push({type:"kill",by:idx,guest:gid,room:myGuest.room,roomGuests:roomGuests});
- g.alive=false;var deadRoom=g.room;g.room=-1;
+ g.alive=false;g.corpse=true;var deadRoom=g.room; /* corpse stays fallen in the room */
  var extra=eliminateSeatIfGuest(gid,"kill");
- if(gid===s.guestId)logEvent(s.name+" 在"+roomLabel(deadRoom)+"刺殺了「"+guestName(gid)+"」——竟然是自己！"+extra);
- else logEvent(s.name+" 在"+roomLabel(deadRoom)+"刺殺了「"+guestName(gid)+"」。"+extra);
+ if(gid===s.guestId)logEvent(s.name+" 在"+roomLabel(deadRoom)+"同房只剩自己，強制自殺淘汰——「"+guestName(gid)+"」倒下留在房內。"+extra);
+ else logEvent(s.name+" 在"+roomLabel(deadRoom)+"刺殺了「"+guestName(gid)+"」，屍體倒下留在房內。"+extra);
  if(aliveSeats().length<=1){finishGame();return null;}
  nextTurn();return null;}
 function doSendHome(idx){
  var s=H.seats[idx];
- if(H.sendHomeUsed>=SEND_HOME_MAX)return "送客人回家全場最多 "+SEND_HOME_MAX+" 次，已經用完了。";
+ if(s.sendHomeUsed>=SEND_HOME_MAX)return "你送客人回家已用滿 "+SEND_HOME_MAX+" 次（每位玩家最多 "+SEND_HOME_MAX+" 次），擲到黑色必須刺殺同房其他客人。";
  if(!H.deck.length)return "身份牌堆已經空了。";
- var gid=H.deck.pop();H.sendHomeUsed++;s.sendHomeUsed++;
+ var gid=H.deck.pop();s.sendHomeUsed++;
  H.history.push({type:"sendHome",by:idx,guest:gid});
  var g=H.guests[gid];
  if(g.alive){
-  var r=g.room;g.alive=false;g.room=-1;
+  var r=g.room;g.alive=false;g.corpse=false;g.room=-1;
   var extra=eliminateSeatIfGuest(gid,"sendHome");
-  logEvent(s.name+" 送客人回家：翻開身份牌是「"+guestName(gid)+"」，從"+roomLabel(r)+"離場。"+extra+"（全場已用 "+H.sendHomeUsed+"/"+SEND_HOME_MAX+" 次）");
+  logEvent(s.name+" 送客人回家：翻開身份牌是「"+guestName(gid)+"」，從"+roomLabel(r)+"離場。"+extra+"（"+s.name+" 已用 "+s.sendHomeUsed+"/"+SEND_HOME_MAX+" 次）");
  }else{
-  logEvent(s.name+" 送客人回家：翻開身份牌是「"+guestName(gid)+"」，但這位客人早已不在場上。（全場已用 "+H.sendHomeUsed+"/"+SEND_HOME_MAX+" 次）");
+  logEvent(s.name+" 送客人回家：翻開身份牌是「"+guestName(gid)+"」，但這位客人早已倒下或離場。（"+s.name+" 已用 "+s.sendHomeUsed+"/"+SEND_HOME_MAX+" 次）");
  }
  if(aliveSeats().length<=1){finishGame();return null;}
  nextTurn();return null;}
@@ -437,9 +452,9 @@ function botBlack(idx){
  var diff=H.settings.diff,s=H.seats[idx];
  var myRoom=H.guests[s.guestId].room;
  var targets=guestsInRoom(myRoom).filter(function(gid){return gid!==s.guestId;});
- var canSend=H.sendHomeUsed<SEND_HOME_MAX&&H.deck.length>0;
- if(!targets.length){ /* alone in room */
-  if(canSend&&(diff!=="easy"||Math.random()<0.8)){doSendHome(idx);return;}
+ var canSend=s.sendHomeUsed<SEND_HOME_MAX&&H.deck.length>0;
+ if(!targets.length){ /* alone in room: send home if able, otherwise forced suicide */
+  if(canSend){doSendHome(idx);return;}
   doKill(idx,s.guestId);return;}
  if(diff==="easy"){
   if(canSend&&Math.random()<0.5){doSendHome(idx);return;}
@@ -453,7 +468,7 @@ function botBlack(idx){
  if(aliveCount===2)threshold-=0.18;
  if(targets.length===1)threshold-=0.12;
  if(canSend&&bestScore<threshold){
-  var conserve=diff==="expert"&&H.sendHomeUsed>=SEND_HOME_MAX-1&&aliveCount>3;
+  var conserve=diff==="expert"&&s.sendHomeUsed>=SEND_HOME_MAX-1&&aliveCount>3;
   if(!conserve){doSendHome(idx);return;}}
  /* medium sometimes picks second suspect */
  var pick=best;
@@ -486,7 +501,7 @@ function hostAction(idx,msg){
 function backToLobby(msg){
  stopHostTimers();
  H.seats=H.seats.filter(function(x){return !x.bot;});
- H.phase="lobby";H.guests=[];H.deck=[];H.dice=null;H.step="roll";H.winners=null;H.sendHomeUsed=0;H.history=[];
+ H.phase="lobby";H.guests=[];H.deck=[];H.dice=null;H.step="roll";H.winners=null;H.history=[];
  H.seats.forEach(function(x){x.ready=false;x.guestId=-1;x.alive=true;x.sendHomeUsed=0;});
  logEvent(msg);broadcast();}
 function sendError(idx,msg){
@@ -497,9 +512,9 @@ function viewFor(idx){
  var me=H.seats[idx];
  return{code:H.code,solo:H.solo,isHost:idx===0,me:idx,phase:H.phase,settings:H.settings,
  countdown:H.countdown,turn:H.turn,step:H.step,dice:H.dice,event:H.event,eventKind:H.eventKind,
- log:H.log.slice(0,16),winners:H.winners,sendHomeUsed:H.sendHomeUsed,deckCount:H.deck.length,
+ log:H.log.slice(0,16),winners:H.winners,mySendHomeUsed:me.sendHomeUsed,deckCount:H.deck.length,
  myGuestId:me.guestId,myAlive:me.alive,
- guests:H.guests.map(function(g){return{id:g.id,room:g.room,alive:g.alive};}),
+ guests:H.guests.map(function(g){return{id:g.id,room:g.room,alive:g.alive,corpse:!!g.corpse};}),
  seats:H.seats.map(function(s,i){return{name:s.name,bot:s.bot,connected:s.connected,ready:s.ready,
   alive:s.alive,sendHomeUsed:s.sendHomeUsed,
   revealedGuestId:(!s.alive&&s.guestId>=0)?s.guestId:-1};})};}
@@ -649,8 +664,8 @@ function rulesHTML(){
  '<li><b>相鄰</b>：中央大廳通往四間角房；角房通往相鄰的兩間角房與中央大廳，對角的房間不相通。</li>'+
  '<li><b>回合擲骰</b>：行動骰 6 面——紅、綠、藍、黃各 1 面，黑 2 面。</li>'+
  '<li><b>擲到顏色</b>：選一位客人移動：把該色房間的一位客人移到相鄰房間，或把相鄰房間的一位客人移進該色房間。任何客人都可以移，包括你自己，移動不會暴露身份。</li>'+
- '<li><b>擲到黑色</b>：二選一。<b>刺殺</b>與你同房的任一位客人（也可以刺殺自己；同房只剩你自己時，若不能送客人回家就必須自殺）；或<b>送客人回家</b>：翻開身份牌堆頂，那位客人從版圖移除（全場最多 3 次，次數公開）。</li>'+
- '<li><b>淘汰</b>：被刺殺或被送回家的客人若是某位玩家的身份，該玩家翻開身份牌淘汰出局；若只是無辜客人，就單純離場。</li>'+
+ '<li><b>擲到黑色</b>：二選一。<b>刺殺</b>與你同房的其他客人（不能選自己；同房只剩你自己、又不能送客人回家時，強制自殺淘汰）；或<b>送客人回家</b>：翻開身份牌堆頂，那位客人從版圖移除（<b>每位玩家最多 3 次</b>，每人次數公開，自己用滿 3 次後擲到黑色必須刺殺）。</li>'+
+ '<li><b>淘汰</b>：被刺殺的客人屍體倒下留在房內，不移除；被送回家的客人從版圖移除。客人若是某位玩家的身份，該玩家翻開身份牌淘汰出局；若只是無辜客人，就單純倒下或離場。</li>'+
  '<li><b>勝利</b>：場上只剩一位玩家存活時，該玩家獲勝。</li>'+
  '<li><b>推理提示</b>：誰刺殺了人，誰的客人當時就和受害者同房——記住這一點，再用私人筆記標記你懷疑的客人。</li>'+
  '<li><b>機器人難度</b>：簡單大多隨機；中等記住最近一次刺殺的同房名單；困難記住所有刺殺線索、避開落單、把嫌疑客人帶到身邊；專家再精算送客人回家的時機與 decoy 移動。難度全房共用，房主在準備室設定，快速單人在首頁選；機器人只用自己的身份與公開資訊判斷，不偷看別人身份。</li>'+
@@ -675,7 +690,15 @@ function uiConfirmMove(){
  if(C.selGuest<0||C.selDest<0)return;
  var g=C.selGuest,d=C.selDest;C.selGuest=-1;C.selDest=-1;
  sendAction({a:"move",guest:g,to:d});}
-function uiKillMode(){C.killMode=true;C.selGuest=-1;C.error="";render();}
+function killTargets(v){
+ var mine=v.guests.filter(function(g){return g.id===v.myGuestId;})[0];
+ if(!mine||!mine.alive)return[];
+ return v.guests.filter(function(g){return g.alive&&g.room===mine.room&&g.id!==v.myGuestId;})
+  .map(function(g){return g.id;});}
+function uiKillMode(){
+ C.killMode=true;C.error="";
+ C.selGuest=(C.view&&killTargets(C.view).length===0)?C.view.myGuestId:-1;
+ render();}
 function uiCancelPick(){C.selGuest=-1;C.selDest=-1;C.killMode=false;render();}
 function uiConfirmKill(){
  if(C.selGuest<0)return;
@@ -690,10 +713,7 @@ function eligibleGuests(v){
   var r=v.dice;
   return v.guests.filter(function(g){return g.alive&&(g.room===r||ADJ[r].indexOf(g.room)>=0);})
    .map(function(g){return g.id;});}
- if(v.step==="black"&&C.killMode){
-  var mine=v.guests.filter(function(g){return g.id===v.myGuestId;})[0];
-  if(!mine||!mine.alive)return[];
-  return v.guests.filter(function(g){return g.alive&&g.room===mine.room;}).map(function(g){return g.id;});}
+ if(v.step==="black"&&C.killMode)return killTargets(v);
  return[];}
 function destRoomsFor(v,gid){
  if(v.step!=="move"||typeof v.dice!=="number")return[];
@@ -749,7 +769,7 @@ function homeHTML(){
  '<label class="fld" for="codeInput">房間碼</label>'+
  '<input type="text" id="codeInput" class="code-input" maxlength="4" placeholder="ABCD" autocomplete="off">'+
  '<button class="btn gold home-btn" '+(C.busy?"disabled":"")+' onclick="joinRoom()">加入房間</button>'+
- '<p class="note">玩法一句話：擲到顏色移動客人進出該房間，擲到黑色刺殺同房客人或送客人回家（全場 3 次）。猜出誰是誰，活到最後。</p></div>'+
+ '<p class="note">玩法一句話：擲到顏色移動客人進出該房間，擲到黑色刺殺同房其他客人或送客人回家（每位玩家最多 3 次）。猜出誰是誰，活到最後。</p></div>'+
  '</div>'+rulesHTML();}
 function seatRowHTML(v,s,i){
  var badges="";
@@ -765,7 +785,7 @@ function seatRowHTML(v,s,i){
  return '<div class="player'+(i===v.me?" me":"")+(v.phase==="play"&&v.turn===i?" turn":"")+(!s.alive&&v.phase!=="lobby"?" dead":"")+'">'+
  '<div class="avatar" style="background:'+AVATAR_COLORS[i%AVATAR_COLORS.length]+'">'+esc(s.name.slice(0,1))+'</div>'+
  '<div class="grow"><div class="nm">'+esc(s.name)+(i===v.me?"（你）":"")+badges+'</div>'+
- '<div class="meta">'+conn+(v.phase!=="lobby"?'　送回家 '+s.sendHomeUsed+' 次':"")+'</div></div></div>';}
+ '<div class="meta">'+conn+(v.phase!=="lobby"?'　送回家 '+s.sendHomeUsed+'/'+SEND_HOME_MAX+' 次':"")+'</div></div></div>';}
 function lobbyHTML(v){
  var s=v.settings,isHost=v.isHost;
  var totalItems=[2,3,4,5,6].map(function(n){return{v:n,label:n+" 人"};});
@@ -810,14 +830,17 @@ function guestHTML(v,g,pickable){
  var noteTag="";
  if(note==="innocent")noteTag='<span class="note-tag">筆記：無辜</span>';
  else if(note!==undefined&&note!==""&&v.seats[+note])noteTag='<span class="note-tag">疑似 '+esc(v.seats[+note].name)+'</span>';
- var cls="guest"+(pickable?" pickable":"")+(C.selGuest===g.id?" sel":"")+(mine?" mine":"");
+ var corpse=!!g.corpse;
+ var cls="guest"+(pickable?" pickable":"")+(C.selGuest===g.id&&!corpse?" sel":"")+(mine?" mine":"")+(corpse?" corpse":"");
  var inner=meepleSVG(g.id)+'<span class="gname">'+guestName(g.id)+'</span>'+
-  (mine?'<span class="mine-tag">你扮演</span>':"")+noteTag;
+  (corpse?'<span class="corpse-tag">倒下</span>':(mine?'<span class="mine-tag">你扮演</span>':"")+noteTag);
  if(pickable)return '<button type="button" class="'+cls+'" onclick="event.stopPropagation();uiPickGuest('+g.id+')" aria-label="客人 '+guestName(g.id)+'">'+inner+'</button>';
  return '<div class="'+cls+'">'+inner+'</div>';}
 function roomTileHTML(v,r,eligible,dests){
  var room=ROOMS[r];
- var guests=v.guests.filter(function(g){return g.alive&&g.room===r;});
+ var guests=v.guests.filter(function(g){return g.room===r&&(g.alive||g.corpse);});
+ var aliveCount=guests.filter(function(g){return g.alive;}).length;
+ var corpseCount=guests.length-aliveCount;
  var isDest=dests.indexOf(r)>=0;
  var hl=(v.phase==="play"&&v.dice===r)||(v.phase==="play"&&v.step==="black"&&C.killMode&&isMyTurn(v)&&
    v.guests.some(function(g){return g.id===v.myGuestId&&g.room===r;}));
@@ -826,7 +849,7 @@ function roomTileHTML(v,r,eligible,dests){
   'style="background:'+room.bg+';color:'+room.ink+'"'+
   (isDest?' role="button" tabindex="0" onclick="uiPickDest('+r+')" aria-label="移到'+roomLabel(r)+'"':"")+'>'+
   '<div class="rname"><span class="rdot" style="background:'+room.hex+'"></span>'+room.colorName+'・'+room.name+
-  '<span class="rcount">'+guests.length+' 位</span></div>';
+  '<span class="rcount">'+aliveCount+' 位'+(corpseCount?'・屍體 '+corpseCount:"")+'</span></div>';
  if(!guests.length)html+='<div class="empty-room">沒有客人</div>';
  else html+='<div class="guests">'+guests.map(function(g){return guestHTML(v,g,eligible.indexOf(g.id)>=0);}).join("")+'</div>';
  if(isDest)html+='<div class="dest-label">點這裡移動過來</div>';
@@ -863,10 +886,16 @@ function hintText(v){
    if(C.selDest<0)return "已選「"+guestName(C.selGuest)+"」，點虛線框的房間決定去向，再按確認移動。";
    return "「"+guestName(C.selGuest)+"」→"+roomLabel(C.selDest)+"，按確認移動，或改選其他客人／房間。";}
   if(v.step==="black"){
+   var targets=killTargets(v),used=v.mySendHomeUsed;
    if(C.killMode){
-    if(C.selGuest<0)return "點一位與你同房的客人作為刺殺目標（包含你自己）。刺殺會暴露你當時在哪間房。";
-    return "確定刺殺「"+guestName(C.selGuest)+"」？按確認刺殺，或取消改選。";}
-   return "擲到黑色！刺殺同房客人會暴露你的所在房間；送客人回家比較安全，但全場只有 "+SEND_HOME_MAX+" 次（已用 "+v.sendHomeUsed+" 次）。";}
+    if(!targets.length)return "同房只剩你自己，沒有其他客人可刺殺，必須自殺淘汰。按「確認自殺淘汰」。";
+    if(C.selGuest<0)return "點一位與你同房的其他客人作為刺殺目標（不能選自己）。刺殺會暴露你當時在哪間房。";
+    return "確定刺殺「"+guestName(C.selGuest)+"」？屍體會倒下留在房內。按確認刺殺，或取消改選。";}
+   if(!targets.length){
+    if(used>=SEND_HOME_MAX)return "擲到黑色！同房只剩你自己，且你送客人回家已用滿 "+SEND_HOME_MAX+" 次，必須自殺淘汰。";
+    return "擲到黑色！同房只剩你自己，沒有其他客人可刺殺；可以送客人回家（你已用 "+used+"/"+SEND_HOME_MAX+" 次），否則強制自殺淘汰。";}
+   if(used>=SEND_HOME_MAX)return "擲到黑色！你送客人回家已用滿 "+SEND_HOME_MAX+" 次（每位玩家最多 "+SEND_HOME_MAX+" 次），必須刺殺同房其他客人。";
+   return "擲到黑色！刺殺同房其他客人會暴露你的所在房間；送客人回家比較安全，但每位玩家最多 "+SEND_HOME_MAX+" 次（你已用 "+used+"/"+SEND_HOME_MAX+" 次）。";}
  }
  return "等 "+(v.seats[v.turn]?v.seats[v.turn].name:"")+" 行動。留意誰移動了哪位客人、誰在哪間房動手。";}
 function actionsHTML(v){
@@ -880,13 +909,14 @@ function actionsHTML(v){
    html+='<button class="btn primary" '+(C.selGuest>=0&&C.selDest>=0?"":"disabled")+' onclick="uiConfirmMove()">確認移動</button>';
    if(C.selGuest>=0)html+='<button class="btn" onclick="uiCancelPick()">取消選擇</button>';}
   if(v.step==="black"&&!C.killMode){
-   html+='<button class="btn kill" onclick="uiKillMode()">刺殺同房客人</button>';
-   html+='<button class="btn primary" '+(v.sendHomeUsed<SEND_HOME_MAX?"":"disabled")+' onclick="uiSendHome()">送客人回家（'+v.sendHomeUsed+'/'+SEND_HOME_MAX+'）</button>';}
+   var targets=killTargets(v);
+   html+='<button class="btn kill" onclick="uiKillMode()">'+(targets.length?"刺殺同房其他客人":"同房只剩自己，強制自殺")+'</button>';
+   html+='<button class="btn primary" '+(v.mySendHomeUsed<SEND_HOME_MAX?"":"disabled")+' onclick="uiSendHome()">送客人回家（你已用 '+v.mySendHomeUsed+'/'+SEND_HOME_MAX+'）</button>';}
   if(v.step==="black"&&C.killMode){
-   var mine=v.guests.filter(function(g){return g.id===v.myGuestId;})[0];
-   if(mine)v.guests.filter(function(g){return g.alive&&g.room===mine.room;}).forEach(function(g){
-    html+='<button class="btn '+(C.selGuest===g.id?"kill":"")+'" onclick="uiPickGuest('+g.id+')">刺殺目標「'+guestName(g.id)+'」'+(g.id===v.myGuestId?"（你自己）":"")+'</button>';});
-   html+='<button class="btn kill" '+(C.selGuest>=0?"":"disabled")+' onclick="uiConfirmKill()">確認刺殺</button>';
+   var targets2=killTargets(v);
+   targets2.forEach(function(gid){
+    html+='<button class="btn '+(C.selGuest===gid?"kill":"")+'" onclick="uiPickGuest('+gid+')">刺殺目標「'+guestName(gid)+'」</button>';});
+   html+='<button class="btn kill" '+(C.selGuest>=0?"":"disabled")+' onclick="uiConfirmKill()">'+(targets2.length?"確認刺殺":"確認自殺淘汰")+'</button>';
    html+='<button class="btn" onclick="uiCancelPick()">取消</button>';}
  }
  if(v.phase==="over"&&v.isHost)
@@ -899,7 +929,7 @@ function actionsHTML(v){
 function scoreRailHTML(v){
  return '<div class="score-rail">'+v.seats.map(function(s,i){
   var meta=(s.bot?"機器人":s.connected?"連線中":"斷線・機器人託管")+
-   "・送回家 "+s.sendHomeUsed+" 次";
+   "・送回家 "+s.sendHomeUsed+"/"+SEND_HOME_MAX+" 次";
   if(!s.alive&&s.revealedGuestId>=0)meta+="・身份："+guestName(s.revealedGuestId);
   return '<div class="score-row'+(i===v.me?" me":"")+(v.phase==="play"&&v.turn===i&&s.alive?" turn":"")+(!s.alive?" dead":"")+'">'+
   '<div class="score-avatar" style="background:'+AVATAR_COLORS[i%AVATAR_COLORS.length]+'">'+esc(s.name.slice(0,1))+'</div>'+
@@ -925,7 +955,7 @@ function bottomHTML(v){
   '<span class="counter">剩餘客人 <b>'+aliveGuests+'</b> / 20</span>'+
   '<span class="counter">存活玩家 <b>'+alivePlayers+'</b> / '+v.seats.length+'</span>'+
   '<span class="counter">身份牌堆 <b>'+v.deckCount+'</b> 張</span>'+
-  '<span class="counter">送回家 <b>'+v.sendHomeUsed+'/'+SEND_HOME_MAX+'</b></span></div></div>';
+  '<span class="counter">你送回家 <b>'+v.mySendHomeUsed+'/'+SEND_HOME_MAX+'</b></span></div></div>';
  /* notes */
  html+='<div class="card"><h2>私人筆記（只有你看得到）</h2>'+
  '<p class="muted small" style="margin:0;line-height:1.65">標記你懷疑哪位客人是哪位玩家。提示：動手刺殺的人，當時一定和受害者同房。</p>'+
@@ -948,7 +978,7 @@ function gameHTML(v){
   '<div class="phase-pill"><span class="phase">'+esc(phaseText(v))+'</span>'+
   '<span>房間碼 <span class="roomcode">'+esc(v.code)+'</span></span>'+
   '<span>'+v.seats.length+' 人・機器人難度：'+diffLabel(v.settings.diff)+'</span>'+
-  '<span>送客人回家 '+v.sendHomeUsed+'/'+SEND_HOME_MAX+'</span></div></div>';
+  '<span>你送客人回家 '+v.mySendHomeUsed+'/'+SEND_HOME_MAX+' 次</span></div></div>';
  if(C.error)html+='<div class="err">'+esc(C.error)+'</div>';
  html+='<div class="table-main">'+scoreRailHTML(v)+
   '<div class="stage">'+diceHTML(v)+
