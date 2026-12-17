@@ -355,6 +355,32 @@ body{overflow-x:clip}
  .map{max-width:none}
  .guest{width:46px}.guest svg{width:28px;height:33px}
 }
+/* ===== player names always horizontal on phones (never squeezed into a vertical column) ===== */
+.score-row{min-width:0}
+.score-row>div:not(.score-avatar){flex:1 1 auto;min-width:0}
+.score-name,.score-meta,.player .nm,.player .meta{writing-mode:horizontal-tb;overflow-wrap:break-word;word-break:normal}
+.guest .gname{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:880px){
+ /* one full-width row per player: avatar left, status pill + name + meta right, all horizontal */
+ .score-rail{display:grid;grid-template-columns:1fr;gap:8px}
+ .score-row{width:100%;min-width:0;align-items:center;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px}
+ .score-row.turn{border-color:var(--gold);box-shadow:0 0 0 2px rgba(249,168,37,.45)}
+ .score-avatar{margin-right:0;width:42px;height:42px;font-size:1.1rem}
+ .score-pill{padding:4px 12px;font-size:.92rem;white-space:nowrap;width:fit-content;max-width:100%}
+ .score-name{margin:4px 0 0;font-size:1rem;line-height:1.35}
+ .score-meta{margin-left:0;font-size:.8rem;line-height:1.5}
+}
+@media(min-width:560px) and (max-width:880px){
+ .score-rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:640px){
+ .score-rail{display:flex}
+ .score-row{background:transparent;border:0;padding:0;align-items:flex-start}
+ .score-avatar{width:40px;height:40px;margin-right:-14px}
+ .score-pill{padding:5px 12px 5px 22px;font-size:.92rem;white-space:normal}
+ .score-name{margin:2px 0 0 30px;font-size:.92rem}
+ .score-meta{margin-left:30px}
+}
 </style>
 </head>
 <body>
