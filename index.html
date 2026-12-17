@@ -3,16 +3,23 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
+<script>(function(){var t="light";try{var q=new URLSearchParams(window.location.search).get("theme");
+if(q==="light"||q==="dark"){t=q;try{localStorage.setItem("bg-theme",t);}catch(e){}}
+else{var s=null;try{s=localStorage.getItem("bg-theme");}catch(e){}
+if(s==="light"||s==="dark")t=s;}}catch(e){}
+document.documentElement.dataset.theme=t;})();</script>
 <link rel="icon" href="data:,">
 <title>密弒派對</title>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#1d1430;--panel:#fffaf0;--panel2:#fdf1dc;--ink:#2c1a3e;--muted:#5f4d78;--line:#e8d5b5;
---main:#6a1b9a;--main-d:#4a1168;--gold:#f9a825;--red:#c62828;--teal:#00897b;--soft:#f3e5f5;
---shadow:0 3px 16px rgba(20,5,40,.35)}
+:root{--bg:#faf8ff;--panel:#ffffff;--panel2:#f4effc;--ink:#1d1430;--muted:#4e4266;--line:#d9cdea;
+--main:#6a1b9a;--main-d:#4a1168;--gold:#f9a825;--red:#b71c1c;--teal:#00897b;--soft:#f1e7fa;
+--shadow:0 3px 16px rgba(20,5,40,.18)}
+html[data-theme="dark"]{--bg:#0b0812;--panel:#1e1830;--panel2:#2a2142;--ink:#f6f1ff;--muted:#d3c7ea;--line:#4b3a6b;
+--main:#7b1fa2;--main-d:#e1bee7;--red:#ff8a80;--soft:#33254f;--shadow:0 3px 16px rgba(0,0,0,.55)}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);min-height:100dvh;font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
 background:radial-gradient(ellipse 90% 60% at 50% 0%,rgba(249,168,37,.28),transparent 60%),
@@ -244,6 +251,110 @@ button.guest.infoable{cursor:pointer}
 .id-backs{display:inline-flex;gap:3px;vertical-align:-3px;margin-left:6px}
 .id-backs i{width:11px;height:16px;border-radius:3px;background:linear-gradient(160deg,#7b1fa2,#4a1168);border:1.5px solid #ffd54f;display:inline-block}
 .id-backs i.dead{background:#455a64;border-color:#90a4ae;opacity:.55}
+
+/* ===== theme: light = white bg / black text, dark = black bg / white text ===== */
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="light"] body{background:linear-gradient(170deg,#ffffff 0%,#f5f0fd 55%,#ede5f9 100%);background-attachment:fixed;color:#1d1430}
+html[data-theme="dark"] body{background:radial-gradient(ellipse 90% 60% at 50% 0%,rgba(249,168,37,.16),transparent 60%),
+radial-gradient(ellipse 70% 50% at 15% 90%,rgba(106,27,154,.4),transparent 65%),
+linear-gradient(170deg,#171126 0%,#0b0812 60%,#060409 100%);background-attachment:fixed;color:#f6f1ff}
+.card,.modal{background:var(--panel);color:var(--ink)}
+.actionbar{position:static;background:var(--panel);color:var(--ink)}
+.roomcode{color:var(--main-d)}.countdown{color:var(--main-d)}
+.counter{color:var(--ink)}.counter b{color:var(--main-d)}
+.event{color:var(--ink)}.event.win{background:#fff3d6;color:#4e2c00}
+.note-item{color:var(--ink)}
+.note-item select{background:var(--panel);color:var(--ink)}
+.note-item.mine{color:#2c1a3e}.note-item.mine .muted{color:#4a1168}
+.note-item.mine-dead{color:#37474f}.note-item.mine-dead .muted{color:#455a64}
+.score-name{color:var(--ink);text-shadow:none;overflow-wrap:anywhere}
+html[data-theme="light"] .score-row.me .score-name{color:#8a5a00}
+html[data-theme="dark"] .score-row.me .score-name{color:#ffd600}
+.score-meta{color:var(--muted);text-shadow:none;overflow-wrap:anywhere}
+.score-pill{white-space:normal;padding-left:40px;max-width:100%}
+html[data-theme="light"] .round-badge{background:#ffffff;color:#1d1430;border:1.5px solid var(--line)}
+html[data-theme="light"] .round-badge small{color:#6a1b9a}
+html[data-theme="light"] .round-badge b{color:#4a1168}
+html[data-theme="light"] .round-badge sub{color:#4e4266}
+html[data-theme="dark"] .round-badge{background:#171126;color:#ffffff;border:1.5px solid var(--line)}
+html[data-theme="light"] .phase-pill{background:#ffffff;color:#1d1430;border:1.5px solid var(--line)}
+html[data-theme="light"] .phase-pill .phase{color:#4a1168}
+html[data-theme="light"] .phase-pill .roomcode{color:#6a1b9a}
+html[data-theme="light"] .phase-pill .phase-hint{color:#3d3157}
+html[data-theme="dark"] .phase-pill{background:#171126;color:#f3e5f5;border:1.5px solid var(--line)}
+html[data-theme="dark"] .phase-pill .phase-hint{color:#e6dcf5}
+html[data-theme="light"] .toast{background:#ffffff;color:#1d1430;border:1.5px solid var(--line)}
+html[data-theme="dark"] .toast{background:#2a2142;color:#f6f1ff;border:1.5px solid var(--line)}
+.toast.win{background:#ffd54f;color:#4e2c00}
+html[data-theme="light"] .dice-show{background:#ffffff;color:#1d1430;border:1.5px solid var(--line)}
+html[data-theme="dark"] .dice-show{background:#171126;color:#ffffff;border:1.5px solid var(--line)}
+html[data-theme="light"] .actions .hint{background:#ffffff;color:#1d1430;border:1.5px solid var(--line)}
+html[data-theme="dark"] .actions .hint{background:#171126;color:#f3e5f5;border:1.5px solid var(--line)}
+html[data-theme="light"] .map{background:linear-gradient(160deg,#f3ecfc,#e6dbf7);border-color:#b39ddb}
+html[data-theme="light"] .map-legend{color:#3d2a5c}
+html[data-theme="dark"] .map{background:linear-gradient(160deg,#2c1e4d,#171126);border-color:#8e6cc8}
+html[data-theme="dark"] .map-legend{color:#e1d4f7}
+.mini-btn{background:var(--panel);color:var(--main-d);border-color:var(--main)}
+.mini-btn.danger{background:var(--panel);color:var(--red);border-color:var(--red)}
+.copy-btn{background:#ffd54f;color:#4e2c00;border-color:#c17900}
+.btn.danger{color:var(--red);border-color:var(--red);background:var(--panel)}
+.free-note{width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;
+background:var(--panel2);color:var(--ink);font:inherit;font-size:1rem;line-height:1.7;min-height:118px;resize:vertical}
+.free-note::placeholder{color:var(--muted)}
+.free-note:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+
+/* ===== no occlusion: fixed buttons get reserved space, nothing overlays text ===== */
+.wrap{padding-top:58px}
+body.in-room .wrap{padding-top:58px}
+.top-actions{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 16px)}
+.copy-toast{pointer-events:none}
+@media(max-width:900px){.banner .masks{display:none}}
+.badge{white-space:normal}.btn{white-space:normal}
+.phase-pill>*{min-width:0}
+.toast,.phase-hint,.hint,.instr,.event,.log li{overflow-wrap:anywhere}
+.guest .gname{overflow-wrap:anywhere;text-align:center}
+.guest .note-tag{white-space:normal;overflow:visible;text-overflow:clip;max-width:100%;overflow-wrap:anywhere;text-align:center;line-height:1.35}
+.act-title,.act-sub{overflow-wrap:anywhere}
+img,svg{max-width:100%}
+body{overflow-x:clip}
+/* map: centre hall is a real grid cell, never floats over corner rooms or the legend */
+.map-grid{grid-template-columns:1fr 1.08fr 1fr;grid-template-rows:auto auto;gap:8px}
+.door{display:none}
+.diag{display:none}
+.room-tile.tl{grid-column:1;grid-row:1}
+.room-tile.tr{grid-column:3;grid-row:1}
+.room-tile.bl{grid-column:1;grid-row:2}
+.room-tile.br{grid-column:3;grid-row:2}
+.room-tile.center{position:relative;left:auto;top:auto;transform:none;width:auto;grid-column:2;grid-row:1/span 2}
+.room-tile.tl,.room-tile.bl,.room-tile.tr,.room-tile.br{padding:10px}
+.room-tile .guests,.dest-label,.empty-room{max-width:none}
+.room-tile.tr .guests,.room-tile.br .guests{margin-left:0}
+.room-tile.tr .dest-label,.room-tile.br .dest-label{margin-left:0}
+.room-tile.tr .empty-room,.room-tile.br .empty-room{margin-left:0}
+.room-tile .rname{overflow-wrap:anywhere}
+@media(max-width:880px){
+ .actions{position:static;max-height:none;overflow:visible;background:transparent;border:0;padding:0}
+ .actions .hint{display:block;flex:1 1 100%}
+ .map-grid{gap:6px}
+ .room-tile.tl,.room-tile.bl,.room-tile.tr,.room-tile.br,.room-tile.center{padding:8px 6px 9px}
+ .guest{width:clamp(38px,11.5vw,52px)}
+}
+/* phone landscape: keep three columns, compact heights, nothing covered */
+@media(orientation:landscape) and (max-height:540px) and (min-width:640px){
+ .wrap{padding-top:52px}
+ body.in-room .wrap{padding-top:52px}
+ .table-main{grid-template-columns:212px minmax(0,1fr) 202px}
+ .score-rail{flex-direction:column;flex-wrap:nowrap;gap:8px}
+ .score-row{min-width:0}
+ .actions{flex-direction:column;flex-wrap:nowrap}
+ .actions .btn{flex:0 0 auto;width:100%;min-height:50px}
+ .home-grid,.room-grid{grid-template-columns:1fr 1fr}
+ .bottom-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+ .banner{padding:16px 20px}.banner h1{font-size:2rem}
+ .map{max-width:none}
+ .guest{width:46px}.guest svg{width:28px;height:33px}
+}
 </style>
 </head>
 <body>
@@ -297,7 +408,7 @@ function maskSVG(color){
 /* ================= client state ================= */
 var C={screen:"home",isHost:false,solo:false,code:"",peer:null,conn:null,view:null,error:"",busy:false,
  form:{name:"",joinCode:"",soloTotal:4,soloDiff:"medium",soloSpeed:"medium",soloIdentities:1},confirm:null,
- selGuest:-1,selDest:-1,killMode:false,selKey:"",notes:{},copyMsg:"",copyTimer:null,info:null,notice:"",
+ selGuest:-1,selDest:-1,killMode:false,selKey:"",notes:{},freeNote:"",copyMsg:"",copyTimer:null,info:null,notice:"",
 lastGameId:null,lastPhase:"",recovering:false,recovery:null,intentionalLeave:false};
 var H=null,conns={},pendingDisc={};
 /* ================= host core ================= */
@@ -630,7 +741,7 @@ function setView(v){
  if(!v)return;
  var newGame=v.gameId!=null&&C.lastGameId!=null&&v.gameId!==C.lastGameId;
  var backLobby=v.phase==="lobby"&&(C.lastPhase==="play"||C.lastPhase==="over");
- if(newGame||backLobby){C.notes={};C.selGuest=-1;C.selDest=-1;C.killMode=false;}
+ if(newGame||backLobby){C.notes={};C.freeNote="";C.selGuest=-1;C.selDest=-1;C.killMode=false;}
  if(v.gameId!=null)C.lastGameId=v.gameId;
  C.lastPhase=v.phase;C.view=v;}
 /* Only each player's own view is sent; secret identities of others never leave the host.
@@ -663,14 +774,14 @@ function clearPendingDisc(){
  Object.keys(pendingDisc).forEach(function(k){clearTimeout(pendingDisc[k]);});
  pendingDisc={};}
 function goHome(msg){stopHostTimers();clearRecovery();clearPendingDisc();cleanupPeer();H=null;conns={};
- C.view=null;C.screen="home";C.isHost=false;C.solo=false;C.busy=false;C.confirm=null;C.notes={};
+ C.view=null;C.screen="home";C.isHost=false;C.solo=false;C.busy=false;C.confirm=null;C.notes={};C.freeNote="";
  C.lastGameId=null;C.lastPhase="";C.notice="";C.info=null;
  C.intentionalLeave=false;if(msg)C.error=msg;render();}
 function createRoom(){
  var name=clampName(C.form.name);
  if(!name){C.error="請先輸入你的名字。";render();return;}
  if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
- cleanupPeer();clearRecovery();C.busy=true;C.error="";C.notes={};C.lastGameId=null;render();
+ cleanupPeer();clearRecovery();C.busy=true;C.error="";C.notes={};C.freeNote="";C.lastGameId=null;render();
  tryOpenHostPeer(name,makeCode(),0);}
 function attachHostPeer(peer,code,onOpen,onFail){
  var opening=true;
@@ -686,7 +797,7 @@ function attachHostPeer(peer,code,onOpen,onFail){
 function tryOpenHostPeer(name,code,attempt){
  var peer=new Peer(PEER_PREFIX+code.toLowerCase());C.peer=peer;C.conn=null;
  attachHostPeer(peer,code,function(){
-  C.busy=false;C.isHost=true;C.solo=false;C.code=code;C.screen="room";C.notes={};C.notice="";
+  C.busy=false;C.isHost=true;C.solo=false;C.code=code;C.screen="room";C.notes={};C.freeNote="";C.notice="";
   hostInit(code,false,name);broadcast();
  },function(err){
   if(err&&err.type==="unavailable-id"&&attempt<5){try{peer.destroy();}catch(e){}
@@ -819,7 +930,7 @@ function joinRoom(){
  if(!name){C.error="請先輸入你的名字。";render();return;}
  if(code.length<4){C.error="請輸入房間碼。";render();return;}
  if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
- C.busy=true;C.error="";C.notes={};C.lastGameId=null;C.notice="";render();
+ C.busy=true;C.error="";C.notes={};C.freeNote="";C.lastGameId=null;C.notice="";render();
  guestConnect(code,name,12000,function(){
   C.code=code;C.notice="";render();
  },function(msg){
@@ -977,7 +1088,7 @@ function leaveRoom(){
 function startSolo(){
  var name=clampName(C.form.name)||"你";
  cleanupPeer();clearRecovery();
- C.error="";C.isHost=true;C.solo=true;C.code="SOLO";C.screen="room";C.notes={};
+ C.error="";C.isHost=true;C.solo=true;C.code="SOLO";C.screen="room";C.notes={};C.freeNote="";
  C.lastGameId=null;C.notice="";C.intentionalLeave=false;
  hostInit("SOLO",true,name);
  H.settings.total=C.form.soloTotal;H.settings.botFill=true;H.settings.diff=C.form.soloDiff;
@@ -1046,13 +1157,24 @@ function copyBtnsHTML(v){
  if(!v||v.solo||v.code==="SOLO")return "";
  return ' <button type="button" class="copy-btn" onclick="uiCopyCode()">複製房間碼</button>'+
   ' <button type="button" class="copy-btn" onclick="uiCopyLink()">複製邀請連結</button>';}
+function uiToggleTheme(){
+ var dark=document.documentElement.dataset.theme==="dark";
+ var next=dark?"light":"dark";
+ document.documentElement.dataset.theme=next;
+ try{localStorage.setItem("bg-theme",next);}catch(e){}
+ render();}
+function themeBtnHTML(){
+ var dark=document.documentElement.dataset.theme==="dark";
+ return '<button type="button" class="mini-btn theme-btn" onclick="uiToggleTheme()" aria-label="切換淺色／深色主題">'+
+  (dark?"☀ 淺色主題":"🌙 深色主題")+'</button>';}
 function topActionsHTML(v){
- if(!v)return "";
- var html='<div class="top-actions">';
- if(v.isHost&&v.phase==="play")
+ var html='<div class="top-actions">'+themeBtnHTML();
+ if(v&&v.isHost&&v.phase==="play")
   html+='<button type="button" class="mini-btn danger" onclick="uiConfirm(\'abort\')">中止遊戲</button>';
- html+='<button type="button" class="mini-btn danger" onclick="uiConfirm(\'leave\')">離開房間</button></div>';
+ if(v)html+='<button type="button" class="mini-btn danger" onclick="uiConfirm(\'leave\')">離開房間</button>';
+ html+='</div>';
  return html;}
+function uiFreeNote(val){C.freeNote=val;}
 function noticeHTML(){return C.notice?'<div class="notice-bar">'+esc(C.notice)+'</div>':"";}
 function uiCloseInfo(){C.info=null;render();}
 function infoHTML(){
@@ -1187,7 +1309,12 @@ function render(){
  if(C.info)html+=infoHTML();
  if(C.copyMsg)html+='<div class="copy-toast">'+esc(C.copyMsg)+'</div>';
  if(document.body)document.body.classList.toggle("in-room",C.screen==="room"&&!!C.view);
+ var ae=document.activeElement;
+ var keepNote=!!(ae&&ae.id==="freeNote");
+ var noteStart=keepNote?ae.selectionStart:null,noteEnd=keepNote?ae.selectionEnd:null;
  app.innerHTML=html;
+ if(keepNote){var fn=document.getElementById("freeNote");
+  if(fn){fn.focus();try{fn.setSelectionRange(noteStart,noteEnd);}catch(e){}}}
  var spKey=C.screen+"|"+(C.view?C.view.phase:"");
  if(C._spKey!==spKey){C._spKey=spKey;try{window.scrollTo(0,0);}catch(e){}}
  var nameInput=document.getElementById("nameInput");
@@ -1211,7 +1338,7 @@ function confirmHTML(){
 function homeHTML(){
  var f=C.form;
  var totalItems=[2,3,4,5,6].map(function(n){return{v:n,label:n+" 人"};});
- return '<div class="banner"><div class="masks">'+maskSVG("#ad1457")+maskSVG("#1565c0")+maskSVG("#2e7d32")+'</div>'+
+ return topActionsHTML(null)+'<div class="banner"><div class="masks">'+maskSVG("#ad1457")+maskSVG("#1565c0")+maskSVG("#2e7d32")+'</div>'+
  '<h1>密弒派對</h1><p>化妝舞會裡藏著來自不同組織的刺客，20 位客人中只有幾位是玩家扮演的。擲骰移動客人、混入人群，擲到黑色就出手刺殺——最後存活的刺客獲勝。2–6 人，免帳號，房間碼連線。</p></div>'+
  (C.error?'<div class="err">'+esc(C.error)+'</div>':"")+
  '<div class="card"><label class="fld" for="nameInput">你的名字</label>'+
@@ -1466,7 +1593,10 @@ function bottomHTML(v){
   html+='<div class="note-item"><div class="nhead" onclick="uiGuestInfo('+g.id+')">'+meepleSVG(g.id)+guestName(g.id)+
   '<span class="muted small">'+roomLabel(g.room)+'</span></div>'+
   '<select onchange="uiNote('+g.id+',this.value)" aria-label="筆記 '+guestName(g.id)+'">'+opts+'</select></div>';});
- html+='</div></div></div>';
+ html+='</div>'+
+ '<label class="fld" for="freeNote">我的空白筆記（自由打字，只有你看得到，下一局自動清除）</label>'+
+ '<textarea id="freeNote" class="free-note" rows="4" placeholder="在這裡打你的推理筆記，例如：誰在哪間房動過手、誰最可疑……" oninput="uiFreeNote(this.value)">'+esc(C.freeNote||"")+'</textarea>'+
+ '</div></div>';
  return html;}
 function gameHTML(v){
  var alivePlayers=v.seats.filter(function(s){return s.alive;}).length;
