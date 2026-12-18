@@ -536,6 +536,10 @@ border:1.5px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px
  .counter-row{gap:6px;margin-top:8px}
  .counter{padding:4px 9px;font-size:.76rem;border-radius:999px}
 }
+.full-rules-bottom{width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:normal}
+.full-rules-bottom summary{cursor:pointer;font-weight:900;font-size:18px;min-height:44px;display:flex;align-items:center}
+.full-rules-bottom table{max-width:100%}
+@media(max-width:640px){.full-rules-bottom{padding:14px}.full-rules-bottom summary{font-size:17px}}
 </style>
 </head>
 <body>
@@ -1489,7 +1493,7 @@ function uiDoConfirm(){
  else if(k==="leave"){leaveRoom();return;}
  render();}
 function rulesHTML(hideBot){
- return '<details class="rules card"><summary>遊戲規則（2–6 人）</summary><ul>'+
+ return '<details class="rules card full-rules-bottom"><summary>完整規則（點開／收合）（2–6 人）</summary><ul>'+
  '<li><b>派對地圖</b>：5 間房——紅・舞池、綠・花園、藍・書房、黃・吧台在四角，灰・中央大廳在正中間。20 位不同造型的客人隨機分配，每房 4 位。</li>'+
  '<li><b>秘密身份（可設定數量）</b>：開局前可設定每位玩家秘密扮演幾個客人（預設 1 個），上限是「玩家數 × 身份數 ≤ 20」：2 人最多 10 個、3 人 6 個、4 人 5 個、5 人 4 個、6 人 3 個。每人秘密抽該數量的身份卡，其餘成為身份牌堆（例如 2 人 × 10 個就沒有牌堆）。別人只看得到客人站在哪，不知道誰是誰。</li>'+
  '<li><b>相鄰</b>：中央大廳通往四間角房；角房通往相鄰的兩間角房與中央大廳，對角的房間不相通。</li>'+
