@@ -1688,8 +1688,8 @@ function lobbyHTML(v){
  }
  html+='<p class="note">把房間碼 '+esc(v.code)+' 給朋友，或用上方「複製邀請連結」傳給朋友，打開會自動帶入房間碼，不用帳號。</p></div></div>';
  if(v.event)html+='<div class="event">'+esc(v.event)+'</div>';
- html+=rulesHTML();
  html+=chatHTML(v);
+ html+=rulesHTML();
  return html;}
 function uiSettingTotal(v){uiSetting("total",+v);}
 function uiSettingIdentities(v){uiSetting("identities",+v);}
@@ -1904,8 +1904,8 @@ function gameHTML(v){
  html+=bottomHTML(v);
  html+='<div class="card"><h2>派對紀事</h2><ul class="log">'+
   v.log.map(function(m){return '<li>'+esc(m)+'</li>';}).join("")+'</ul></div>';
- html+=rulesHTML(!hasBots);
- html+=chatHTML(v)+'</div>';
+ html+=chatHTML(v);
+ html+=rulesHTML(!hasBots)+'</div>';
  return html;}
 initPresence();
 render();
