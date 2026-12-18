@@ -596,6 +596,63 @@ border:1.5px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px
  .guest{width:40px}.guest svg{width:24px;height:28px}
  .room-tile{min-height:142px}
 }
+/* ===== map layout, final word (phone portrait included) =====
+   Four corner rooms in a 2x2 grid (red top-left, green top-right, blue
+   bottom-left, yellow bottom-right) with their guests in a 2-column block
+   against the outer side; the grey hall is layered over the exact centre.
+   The extra .map prefix outranks every earlier phone/table rule, so the
+   hall can never fall back to a middle column or a stacked column. Guest
+   tiles are sized as a fraction of their room, so the 2x2 corner blocks
+   and the hall's 3-across row hold at any width and names stay horizontal. */
+.map .map-board{position:relative;display:block}
+.map .map-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ grid-template-rows:auto auto;gap:10px}
+.map .door,.map .diag{display:none}
+.map .room-tile.tl{grid-column:1;grid-row:1}
+.map .room-tile.tr{grid-column:2;grid-row:1}
+.map .room-tile.bl{grid-column:1;grid-row:2}
+.map .room-tile.br{grid-column:2;grid-row:2}
+.map .room-tile.center{position:absolute;left:50%;top:50%;
+ transform:translate(-50%,-50%);width:min(320px,42%);z-index:3;
+ grid-column:auto;grid-row:auto;min-height:0}
+.map .room-tile.tl .rname,.map .room-tile.bl .rname{justify-content:flex-start}
+.map .room-tile.tr .rname,.map .room-tile.br .rname{justify-content:flex-end}
+.map .room-tile.center .rname{justify-content:center}
+.map .room-tile .guests{max-width:136px}
+.map .room-tile.tl .guests,.map .room-tile.bl .guests{justify-content:flex-start;margin-left:0}
+.map .room-tile.tr .guests,.map .room-tile.br .guests{justify-content:flex-end;margin-left:auto}
+.map .room-tile.center .guests{max-width:208px;justify-content:center;
+ margin-left:auto;margin-right:auto}
+.map .room-tile .dest-label,.map .room-tile .empty-room{max-width:136px}
+.map .room-tile.tr .dest-label,.map .room-tile.br .dest-label,
+.map .room-tile.tr .empty-room,.map .room-tile.br .empty-room{margin-left:auto}
+.map .room-tile.center .dest-label,.map .room-tile.center .empty-room{
+ margin-left:auto;margin-right:auto}
+.map .room-tile .guest{width:calc(50% - 4px);max-width:64px}
+.map .room-tile.center .guest{width:calc(33.333% - 5px);max-width:64px}
+.map .guest .gname{white-space:nowrap}
+@media(max-width:880px){
+ .map .map-grid{gap:6px}
+ .map .room-tile.center{width:42%}
+}
+@media(max-width:880px) and (orientation:portrait){
+ /* same picture as desktop, scaled down: corner content hugs the outer
+    side (42% inner padding) so the centred hall only covers empty space */
+ .map .room-tile{min-height:146px}
+ .map .room-tile.tl,.map .room-tile.bl{padding:6px 42% 8px 6px}
+ .map .room-tile.tr,.map .room-tile.br{padding:6px 6px 8px 42%}
+ .map .room-tile.center{width:42%;padding:7px 6px 8px}
+ .map .room-tile .rname{font-size:.76rem;gap:3px}
+ .map .room-tile .rdot{width:10px;height:10px}
+ .map .guests{gap:4px;margin-top:6px}
+ .map .guest{padding:4px 1px 3px;border-radius:9px}
+ .map .guest svg{width:25px;height:29px}
+ .map .guest .gname{font-size:clamp(.58rem,2.9vw,.68rem);line-height:1.25}
+ .map .guest .mine-tag,.map .guest .corpse-tag,.map .guest .note-tag{
+  font-size:.52rem;padding:0 3px;max-width:100%}
+ .map .dest-label{font-size:.62rem}
+ .map .empty-room{font-size:.68rem}
+}
 </style>
 </head>
 <body>
