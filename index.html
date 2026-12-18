@@ -536,10 +536,66 @@ border:1.5px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px
  .counter-row{gap:6px;margin-top:8px}
  .counter{padding:4px 9px;font-size:.76rem;border-radius:999px}
 }
-.full-rules-bottom{width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:normal}
-.full-rules-bottom summary{cursor:pointer;font-weight:900;font-size:18px;min-height:44px;display:flex;align-items:center}
-.full-rules-bottom table{max-width:100%}
-@media(max-width:640px){.full-rules-bottom{padding:14px}.full-rules-bottom summary{font-size:17px}}
+/* ===== map: grey hall at the exact cross centre, phone and desktop alike =====
+   Red top-left, green top-right, blue bottom-left, yellow bottom-right in a
+   2x2 grid; the grey hall is absolutely centred (50%/50%) over their inner
+   corners. Corner-room content is padded toward the outer side, so the hall
+   only ever covers empty inner-corner space: no meeple or room name is hidden. */
+.map-board{position:relative;display:block}
+.map-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:10px}
+.door,.diag{display:none}
+.room-tile.tl{grid-column:1;grid-row:1}
+.room-tile.tr{grid-column:2;grid-row:1}
+.room-tile.bl{grid-column:1;grid-row:2}
+.room-tile.br{grid-column:2;grid-row:2}
+.room-tile{min-height:172px}
+.room-tile.tl,.room-tile.bl{padding:10px 45% 12px 10px}
+.room-tile.tr,.room-tile.br{padding:10px 10px 12px 45%}
+.room-tile.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(320px,42%);z-index:3;grid-column:auto;grid-row:auto;min-height:0;
+ padding:10px 10px 12px;border-color:#fff;
+ box-shadow:inset 0 0 0 2px rgba(0,0,0,.14),0 12px 30px rgba(0,0,0,.55)}
+.room-tile .guests,.room-tile .dest-label,.room-tile .empty-room{max-width:none}
+.room-tile.tl .guests,.room-tile.bl .guests{justify-content:flex-start;margin-left:0}
+.room-tile.tr .guests,.room-tile.br .guests{justify-content:flex-end;margin-left:0}
+.room-tile.center .guests{justify-content:center;margin-left:0;margin-right:0}
+.room-tile.tl .rname,.room-tile.bl .rname{justify-content:flex-start}
+.room-tile.tr .rname,.room-tile.br .rname{justify-content:flex-end}
+.room-tile.center .rname{justify-content:center}
+.room-tile .rcount{margin-left:2px}
+.room-tile.tl .dest-label,.room-tile.bl .dest-label,
+.room-tile.tl .empty-room,.room-tile.bl .empty-room{text-align:left;margin-left:0}
+.room-tile.tr .dest-label,.room-tile.br .dest-label,
+.room-tile.tr .empty-room,.room-tile.br .empty-room{text-align:right;margin-left:0}
+.room-tile.center .dest-label,.room-tile.center .empty-room{text-align:center;margin-left:0;margin-right:0}
+/* if many guests pile into the hall, shrink its meeples so it never spills
+   past the board over the legend or the toast */
+.room-tile.center .guests:has(>.guest:nth-child(13)) .guest{width:46px}
+.room-tile.center .guests:has(>.guest:nth-child(13)) .guest svg{width:27px;height:32px}
+.room-tile.center .guests:has(>.guest:nth-child(13)) .guest .gname{font-size:.64rem}
+@media(max-width:1080px){.room-tile .rname{font-size:.92rem}}
+@media(max-width:880px){
+ .map-grid{gap:6px}
+ .room-tile{min-height:150px}
+ .room-tile.tl,.room-tile.bl{padding:8px 44% 10px 8px}
+ .room-tile.tr,.room-tile.br{padding:8px 8px 10px 44%}
+ .room-tile.center{width:41%;padding:8px 7px 10px}
+ .guest{width:clamp(40px,11vw,46px)}
+ .room-tile.center .guests:has(>.guest:nth-child(10)) .guest{width:34px;padding:3px 0}
+ .room-tile.center .guests:has(>.guest:nth-child(10)) .guest svg{width:21px;height:25px}
+ .room-tile.center .guests:has(>.guest:nth-child(10)) .guest .gname{font-size:.56rem}
+}
+@media(max-width:880px) and (orientation:portrait){
+ .room-tile{min-height:146px}
+ .room-tile.tl,.room-tile.bl{padding:6px 44% 8px 6px}
+ .room-tile.tr,.room-tile.br{padding:6px 6px 8px 44%}
+ .room-tile.center{width:41%;padding:7px 6px 8px}
+ .guest{width:clamp(40px,11vw,46px)}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:640px){
+ .guest{width:40px}.guest svg{width:24px;height:28px}
+ .room-tile{min-height:142px}
+}
 </style>
 </head>
 <body>
@@ -1493,7 +1549,7 @@ function uiDoConfirm(){
  else if(k==="leave"){leaveRoom();return;}
  render();}
 function rulesHTML(hideBot){
- return '<details class="rules card full-rules-bottom"><summary>完整規則（點開／收合）（2–6 人）</summary><ul>'+
+ return '<details class="rules card"><summary>遊戲規則（2–6 人）</summary><ul>'+
  '<li><b>派對地圖</b>：5 間房——紅・舞池、綠・花園、藍・書房、黃・吧台在四角，灰・中央大廳在正中間。20 位不同造型的客人隨機分配，每房 4 位。</li>'+
  '<li><b>秘密身份（可設定數量）</b>：開局前可設定每位玩家秘密扮演幾個客人（預設 1 個），上限是「玩家數 × 身份數 ≤ 20」：2 人最多 10 個、3 人 6 個、4 人 5 個、5 人 4 個、6 人 3 個。每人秘密抽該數量的身份卡，其餘成為身份牌堆（例如 2 人 × 10 個就沒有牌堆）。別人只看得到客人站在哪，不知道誰是誰。</li>'+
  '<li><b>相鄰</b>：中央大廳通往四間角房；角房通往相鄰的兩間角房與中央大廳，對角的房間不相通。</li>'+
@@ -1688,8 +1744,8 @@ function lobbyHTML(v){
  }
  html+='<p class="note">把房間碼 '+esc(v.code)+' 給朋友，或用上方「複製邀請連結」傳給朋友，打開會自動帶入房間碼，不用帳號。</p></div></div>';
  if(v.event)html+='<div class="event">'+esc(v.event)+'</div>';
- html+=chatHTML(v);
  html+=rulesHTML();
+ html+=chatHTML(v);
  return html;}
 function uiSettingTotal(v){uiSetting("total",+v);}
 function uiSettingIdentities(v){uiSetting("identities",+v);}
@@ -1904,8 +1960,8 @@ function gameHTML(v){
  html+=bottomHTML(v);
  html+='<div class="card"><h2>派對紀事</h2><ul class="log">'+
   v.log.map(function(m){return '<li>'+esc(m)+'</li>';}).join("")+'</ul></div>';
- html+=chatHTML(v);
- html+=rulesHTML(!hasBots)+'</div>';
+ html+=rulesHTML(!hasBots);
+ html+=chatHTML(v)+'</div>';
  return html;}
 initPresence();
 render();
