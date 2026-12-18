@@ -473,6 +473,69 @@ border:1.5px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px
  .counter{padding:6px 10px;font-size:.84rem}
  .notes-grid{grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:7px}
 }
+/* ===== phone portrait: BGA-style (thin player strip on top, thin hint,
+   full-width rooms in the centre, identity/action pills at the bottom) ===== */
+@media(max-width:880px) and (orientation:portrait){
+ .wrap{padding:48px 5px 32px}
+ .table{gap:5px}
+ .table>*{order:7}
+ .table>.table-top{order:1}
+ .table-main{display:contents}
+ .table .score-rail{order:2}
+ .table>.last-action,.table>.err,.table>.notice-bar{order:3}
+ .table .stage{order:4}
+ .table .actions{order:5}
+ .table>.bottom-grid{order:6}
+ /* thin status / hint bar */
+ .table-top{gap:5px}
+ .round-badge{min-width:46px;padding:4px 5px 6px}
+ .round-badge b{font-size:1.05rem}
+ .round-badge sub{display:none}
+ .phase-pill{padding:5px 9px;gap:2px 8px;font-size:.72rem}
+ .phase-pill .phase{font-size:.95rem}
+ .phase-pill>span:nth-child(3),.phase-pill>span:nth-child(4){display:none}
+ .phase-pill .phase-hint{font-size:.72rem;line-height:1.4}
+ .last-action{padding:5px 9px;font-size:.76rem}
+ /* top: players as one thin strip of small bars, names horizontal */
+ .score-rail{flex-direction:row;flex-wrap:wrap;gap:5px;padding-top:0}
+ .score-row{flex:1 1 calc(50% - 5px);width:auto;flex-direction:row;align-items:center;gap:5px;padding:4px 7px;border-radius:10px}
+ .score-avatar{width:24px;height:24px;font-size:.78rem;border-width:2px}
+ .score-row>div:not(.score-avatar){display:flex;flex-direction:column;gap:1px;min-width:0}
+ .score-name{order:1;font-size:.8rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .score-pill{order:2;padding:0 7px;font-size:.62rem;gap:4px}
+ .score-meta{display:none} /* tap a player bar for full info */
+ /* centre: dice + toast thin, rooms at maximum width */
+ .stage{width:100%;gap:5px}
+ .dice-show{padding:4px 10px;font-size:.76rem}
+ .die{width:34px;height:34px;font-size:.68rem}
+ .toast{padding:5px 10px;font-size:.76rem}
+ .map{width:100%;max-width:none;padding:5px}
+ .map-board{gap:4px}
+ .room-tile.tl,.room-tile.bl,.room-tile.tr,.room-tile.br,.room-tile.center{padding:6px 3px 7px}
+ .room-tile .rname{font-size:.78rem}
+ .guests{gap:4px;margin-top:6px}
+ .guest{width:clamp(42px,12.8vw,54px);padding:4px 1px}
+ .guest svg{width:27px;height:32px}
+ .guest .gname{font-size:.68rem}
+ .map-legend{font-size:.66rem;margin-top:6px}
+ /* bottom: action pills in a row */
+ .actions{flex-direction:row;flex-wrap:wrap;gap:6px;padding-top:0}
+ .actions .btn{flex:1 1 30%;width:auto;min-height:46px;padding:6px 8px;border-radius:999px;justify-content:center;gap:6px}
+ .act-ico{width:26px;height:26px;border-radius:50%;font-size:.85rem}
+ .act-title{font-size:.92rem;white-space:nowrap}
+ /* bottom: compact identity card, notes/chat stay below */
+ .bottom-grid{gap:8px}
+ .card{padding:10px}
+ .card>h2{font-size:.95rem;margin-bottom:6px}
+ .identity-card{gap:8px}
+ .identity-card>div:last-child{display:none}
+ .identity-list{flex-basis:auto}
+ .identity-card .big-guest{min-width:78px;padding:7px 8px;border-radius:12px}
+ .identity-card .big-guest svg{width:42px;height:49px}
+ .identity-card .big-guest .gname{font-size:.95rem}
+ .counter-row{gap:6px;margin-top:8px}
+ .counter{padding:4px 9px;font-size:.76rem;border-radius:999px}
+}
 </style>
 </head>
 <body>
