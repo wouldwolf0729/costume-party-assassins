@@ -1156,19 +1156,42 @@ function createRoom(){
  if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
  cleanupPeer();clearRecovery();C.busy=true;C.error="";C.notes={};C.freeNote="";C.lastGameId=null;C.chat=[];C.chatDraft="";render();
  tryOpenHostPeer(name,makeCode(),0);}
+var joinTries=0;
+function hostPeerRecover(peer,code,name){
+ /* 切換 App／背景時連線伺服器連線會被系統切斷，房間畫面還在但朋友找不到房間：持續重連直到重新登記同一房間碼 */
+ if(!peer||peer._recovering)return;peer._recovering=true;
+ var tries=0;
+ (function again(){
+  if(!C.isHost||!H||H.code!==code||C.peer!==peer){peer._recovering=false;return;}
+  if(peer.open&&!peer.disconnected){peer._recovering=false;return;}
+  if(peer.destroyed){peer._recovering=false;reopenHostPeer(code,name);return;}
+  try{peer.reconnect();}catch(e){}
+  if(++tries<60)setTimeout(again,3000);else peer._recovering=false;
+ })();
+}
+function reopenHostPeer(code,name){
+ var peer=new Peer(PEER_PREFIX+code.toLowerCase(),{pingInterval:3000});C.peer=peer;C.conn=null;
+ attachHostPeer(peer,code,function(){
+  if(H&&H.code===code&&C.isHost)broadcast();/* 重新登記成功，保留原房間 */
+ },function(err){
+  if(err&&err.type==="unavailable-id"&&H&&H.code===code&&C.isHost){
+   setTimeout(function(){if(C.isHost&&H&&H.code===code){try{peer.destroy();}catch(e){}reopenHostPeer(code,name);}},3000);}
+  else if(H&&C.isHost)hostPeerRecover(peer,code,name);});}
 function attachHostPeer(peer,code,onOpen,onFail){
  var opening=true;
  peer.on("open",function(){if(C.peer!==peer)return;opening=false;if(onOpen)onOpen();});
  peer.on("connection",function(conn){if(C.peer===peer&&H&&C.isHost)hostOnConnection(conn);});
  peer.on("disconnected",function(){
-  if(C.peer===peer&&!C.intentionalLeave){try{peer.reconnect();}catch(e){}}});
+  if(C.peer!==peer||C.intentionalLeave)return;
+  if(C.isHost&&H)hostPeerRecover(peer,code,H.seats[H.hostSeat]?H.seats[H.hostSeat].name:"");
+  else if(!peer.destroyed){try{peer.reconnect();}catch(e){}}});
  peer.on("error",function(err){
   if(C.peer!==peer)return;
   if(opening){opening=false;if(onFail)onFail(err);return;}
   /* Our room id was taken by a successor host: rejoin as a guest instead of dying. */
   if(H&&err&&err.type==="unavailable-id")transitionToGuestRecovery();});}
 function tryOpenHostPeer(name,code,attempt){
- var peer=new Peer(PEER_PREFIX+code.toLowerCase());C.peer=peer;C.conn=null;
+ var peer=new Peer(PEER_PREFIX+code.toLowerCase(),{pingInterval:3000});C.peer=peer;C.conn=null;
  attachHostPeer(peer,code,function(){
   C.busy=false;C.isHost=true;C.solo=false;C.code=code;C.screen="room";C.notes={};C.freeNote="";C.notice="";
   hostInit(code,false,name,{total:C.form.soloTotal,diff:C.form.soloDiff,speed:C.form.soloSpeed,identities:C.form.soloIdentities});broadcast();
@@ -1274,7 +1297,7 @@ function guestOnData(d,conn,joinCtx){
  if(d.t==="error"){C.error=d.msg;render();}}
 function guestConnect(code,name,timeoutMs,onJoined,onFail){
  cleanupPeer();
- var peer=new Peer();C.peer=peer;
+ var peer=new Peer(undefined,{pingInterval:3000});C.peer=peer;
  var joinCtx={done:false,timer:null,onJoined:onJoined,onFail:onFail};
  joinCtx.timer=setTimeout(function(){
   if(joinCtx.done)return;joinCtx.done=true;
@@ -1308,14 +1331,17 @@ function joinRoom(){
  if(!name){C.error="請先輸入你的名字。";render();return;}
  if(code.length<4){C.error="請輸入房間碼。";render();return;}
  if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
- C.busy=true;C.error="";C.notes={};C.freeNote="";C.lastGameId=null;C.notice="";C.chat=[];C.chatDraft="";render();
- guestConnect(code,name,12000,function(){
-  C.code=code;C.notice="";render();
- },function(msg){
-  if(C.screen==="room")return;
-  C.busy=false;cleanupPeer();
-  C.error=msg||("連不到房間 "+code+"，請確認房間碼正確、房主頁面還開著。");
-  render();});}
+ C.busy=true;C.error="";C.notes={};C.freeNote="";C.lastGameId=null;C.notice="";C.chat=[];C.chatDraft="";joinTries=0;render();
+ (function attemptJoin(){
+  guestConnect(code,name,12000,function(){
+   C.code=code;C.notice="";render();
+  },function(msg){
+   if(C.screen==="room")return;
+   if(!msg&&joinTries<5){/* 房主可能剛切回前景還沒重新登記：自動重試幾次才顯示找不到房間 */
+    joinTries++;setTimeout(function(){if(C.busy&&C.screen!=="room")attemptJoin();},2500);return;}
+   C.busy=false;cleanupPeer();
+   C.error=msg||("連不到房間 "+code+"，請確認房間碼正確、房主頁面還開著。");
+   render();});})();}
 /* ----- host takeover / recovery ----- */
 function recoveryRank(){
  if(!C.view)return 0;
@@ -1357,7 +1383,7 @@ function recoveryTick(){
    fail);}}
 function claimHostAttempt(onFail){
  cleanupPeer();
- var peer=new Peer(PEER_PREFIX+C.code.toLowerCase());C.peer=peer;C.conn=null;
+ var peer=new Peer(PEER_PREFIX+C.code.toLowerCase(),{pingInterval:3000});C.peer=peer;C.conn=null;
  var timer=setTimeout(function(){
   if(C.peer===peer&&!C.isHost){cleanupPeer();if(onFail)onFail();}},7000);
  attachHostPeer(peer,C.code,function(){
@@ -1480,8 +1506,12 @@ function resumeSync(){
  if(C.recovering&&C.recovery&&!C.recovery.attempting){
   if(C.recovery.timer)clearTimeout(C.recovery.timer);
   C.recovery.timer=setTimeout(recoveryTick,300);return;}
- if(C.isHost&&H){stopBotTimer();broadcast();scheduleBots();}
- else if(C.conn){try{C.conn.send({t:"sync"});}catch(e){}}}
+ if(C.isHost&&H){
+  if(C.peer&&(C.peer.disconnected||C.peer.destroyed))
+   hostPeerRecover(C.peer,C.code,H.seats[H.hostSeat]?H.seats[H.hostSeat].name:"");
+  stopBotTimer();broadcast();scheduleBots();}
+ else if(C.conn&&C.conn.open){try{C.conn.send({t:"sync"});}catch(e){startRecovery(false,false);}}
+ else if(!C.solo&&C.view)startRecovery(false,false);}
 function initPresence(){
  try{
   var q=new URLSearchParams(window.location.search).get("room");
@@ -1490,9 +1520,12 @@ function initPresence(){
  document.addEventListener("visibilitychange",function(){if(!document.hidden)resumeSync();});
  window.addEventListener("pageshow",resumeSync);
  window.addEventListener("online",resumeSync);
+ window.addEventListener("focus",resumeSync);
  setInterval(function(){
   if(C.screen!=="room"||C.solo)return;
   if(C.isHost&&H){
+   if(C.peer&&(C.peer.disconnected||C.peer.destroyed))
+    hostPeerRecover(C.peer,C.code,H.seats[H.hostSeat]?H.seats[H.hostSeat].name:"");
    Object.keys(conns).forEach(function(k){
     try{conns[k].conn.send({t:"ping"});}catch(e){}});
   }else if(C.conn&&!C.recovering){
