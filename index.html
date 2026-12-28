@@ -2140,5 +2140,139 @@ render();
 })();
 </script>
 
+
+<!-- cover-v1: full-screen themed home cover + guide/settings (home only) -->
+<style>
+#coverBg{position:fixed;inset:0;z-index:0;display:none;overflow:hidden}
+body.cover-on #coverBg{display:block}
+body.cover-on{background:#0a1418!important}
+body.cover-on .wrap{position:relative;z-index:2;max-width:640px!important;margin:0 auto!important;padding:66px 14px 30px!important;background:transparent!important}
+body.cover-on h1{font-size:clamp(46px,14vw,88px)!important;color:#ffe9a8!important;text-align:center!important;letter-spacing:.05em;text-shadow:0 3px 0 #7a5200,0 6px 22px rgba(0,0,0,.75);margin:.1em 0!important}
+body.cover-on .hero,body.cover-on .hero.card{background:transparent!important;border:0!important;box-shadow:none!important;text-align:center!important}
+body.cover-on .hero .sub,body.cover-on .hero .tag,body.cover-on .subtitle{color:#fff6da!important;text-shadow:0 2px 8px rgba(0,0,0,.8);text-align:center}
+body.cover-on .home-grid,body.cover-on .homeGrid{display:flex!important;flex-direction:column!important;gap:12px!important}
+body.cover-on .card{background:rgba(8,28,34,.90)!important;border:1.5px solid #c9a227!important;color:#f7efcf!important;border-radius:16px!important;box-shadow:0 10px 30px rgba(0,0,0,.45)!important}
+body.cover-on .card h2{color:#ffd95e!important}
+body.cover-on .card label,body.cover-on .card .fld,body.cover-on .card .f{color:#ffe9a8!important}
+body.cover-on .card p,body.cover-on .card .note,body.cover-on .card .muted,body.cover-on .card .sub{color:#e9dfc2!important}
+body.cover-on .card input[type=text]{background:#07181d!important;color:#fff6da!important;border:1.5px solid #c9a227!important}
+body.cover-on details{display:none!important}
+body.cover-on .corner-bar,body.cover-on .cornerbar{left:10px!important;right:auto!important;z-index:55!important}
+.cover-actions{display:flex;flex-direction:column;gap:12px;margin:18px 0 6px}
+.cover-actions button{width:100%!important;margin:0!important;cursor:pointer}
+.cover-create{background:linear-gradient(180deg,#ffe082,#d4a017)!important;color:#3a2700!important;font-size:23px!important;font-weight:900!important;padding:17px 12px!important;border:2px solid #fff2b0!important;border-radius:15px!important;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.cover-join{background:linear-gradient(180deg,#16424f,#081c22)!important;color:#ffffff!important;font-size:23px!important;font-weight:900!important;padding:17px 12px!important;border:2px solid #c9a227!important;border-radius:15px!important;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.cover-solo{background:rgba(8,28,34,.9)!important;color:#ffd95e!important;font-size:17px!important;font-weight:800!important;padding:13px 12px!important;border:1.5px solid #c9a227!important;border-radius:13px!important}
+#coverIcons{position:fixed;top:10px;right:10px;z-index:60;display:none;gap:10px}
+body.cover-on #coverIcons{display:flex}
+.cover-ic{width:47px;height:47px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1d4a57,#0a242d);border:2.5px solid #d4af37;color:#ffd95e;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.5);padding:0}
+.cover-modal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;padding:14px}
+.cover-modal.open{display:flex}
+.cover-panel{background:linear-gradient(180deg,#0e2f38,#07181d);border:2px solid #c9a227;border-radius:18px;max-width:660px;width:100%;max-height:88vh;overflow-y:auto;color:#f7efcf;padding:20px 20px 24px;position:relative;box-sizing:border-box}
+.cover-panel h2{color:#ffd95e;margin:0 44px 12px 0;font-size:26px}
+.cover-panel h3{color:#ffd95e;margin:18px 0 6px;font-size:19px}
+.cover-panel p,.cover-panel li{line-height:1.75;color:#f1e8cd}
+.cover-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:#0a242d;border:2px solid #d4af37;color:#ffd95e;font-size:19px;font-weight:900;cursor:pointer}
+.cover-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid rgba(201,162,39,.35);font-size:17px;font-weight:700}
+.cover-toggle{min-width:92px;padding:10px 16px;border-radius:11px;border:2px solid #c9a227;background:#123a44;color:#fff;font-weight:900;font-size:16px;cursor:pointer}
+.cover-toggle.on{background:linear-gradient(180deg,#7fd8cf,#2a9d8f);color:#04222a}
+.cover-vol{display:flex;align-items:center;gap:12px;flex:1;justify-content:flex-end}
+.cover-vol input[type=range]{flex:1;max-width:260px;accent-color:#d4af37;height:28px}
+.cover-guidebtn{margin-top:18px;width:100%;padding:14px;border-radius:12px;border:2px solid #c9a227;background:#123a44;color:#ffd95e;font-size:18px;font-weight:900;cursor:pointer}
+html.cover-reduce-motion *,html.cover-reduce-motion *::before,html.cover-reduce-motion *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+</style>
+<script>
+(function(){
+"use strict";
+var CFG={"slug": "mi-shi-pai-dui", "title": "密弒派對", "guide": [["怎樣獲勝", "2–6 人化裝舞會。每位玩家有秘密身份（預設每人 1 個，可設定），操控客人移動、刺殺，猜出誰是誰，活到最後。"], ["場地", "四個角落房間（舞池／花園／書房／吧台）圍著正中央的灰色中央大廳；對角房間不相鄰，中央大廳與四房都相鄰。"], ["擲骰行動", "擲到顏色：移動客人進出該顏色房間；擲到黑色：刺殺同房其他客人，或送客人回家（每位玩家最多 3 次）。"], ["推理", "客人被刺殺時身份揭露。從誰移動誰、誰下手，推敲每個人的秘密身份，保護自己活到最後。"]], "svg": "<svg viewBox=\"0 0 800 1000\" preserveAspectRatio=\"xMidYMid slice\" width=\"100%\" height=\"100%\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2a1145\"/><stop offset=\".6\" stop-color=\"#43164f\"/><stop offset=\"1\" stop-color=\"#160a24\"/></linearGradient><radialGradient id=\"r\"><stop offset=\"0\" stop-color=\"#ffd9ec\" stop-opacity=\".8\"/><stop offset=\"1\" stop-color=\"#ffd9ec\" stop-opacity=\"0\"/></radialGradient></defs><rect width=\"800\" height=\"1000\" fill=\"url(#g)\"/><circle cx=\"400\" cy=\"400\" r=\"320\" fill=\"url(#r)\"/><g fill=\"none\" stroke=\"#c9a227\" stroke-width=\"6\" opacity=\".75\"><path d=\"M60 1000 V420 q0 -180 150 -180 q150 0 150 180 V1000\"/><path d=\"M440 1000 V420 q0 -180 150 -180 q150 0 150 180 V1000\"/></g><g stroke=\"#e8c766\" stroke-width=\"4\"><line x1=\"400\" y1=\"0\" x2=\"400\" y2=\"150\"/></g><g fill=\"#ffe9a8\"><circle cx=\"400\" cy=\"180\" r=\"16\"/><circle cx=\"330\" cy=\"215\" r=\"11\"/><circle cx=\"470\" cy=\"215\" r=\"11\"/><circle cx=\"290\" cy=\"180\" r=\"9\"/><circle cx=\"510\" cy=\"180\" r=\"9\"/></g><g><path d=\"M150 470 q110 -90 220 0 q-14 120 -110 128 q-96 -8 -110 -128z\" fill=\"#f6ead2\" stroke=\"#c9a227\" stroke-width=\"6\"/><ellipse cx=\"215\" cy=\"500\" rx=\"30\" ry=\"16\" fill=\"#24102e\"/><ellipse cx=\"305\" cy=\"500\" rx=\"30\" ry=\"16\" fill=\"#24102e\"/><path d=\"M225 565 q35 22 70 0\" stroke=\"#8a2b4a\" stroke-width=\"7\" fill=\"none\"/></g><g><path d=\"M440 540 q95 -78 190 0 q-12 104 -95 110 q-83 -6 -95 -110z\" fill=\"#3a1650\" stroke=\"#e8c766\" stroke-width=\"6\"/><ellipse cx=\"495\" cy=\"566\" rx=\"25\" ry=\"13\" fill=\"#ffe9a8\"/><ellipse cx=\"575\" cy=\"566\" rx=\"25\" ry=\"13\" fill=\"#ffe9a8\"/><path d=\"M505 622 q30 18 60 0\" stroke=\"#e8c766\" stroke-width=\"6\" fill=\"none\"/></g><g fill=\"#f4d67c\"><circle cx=\"110\" cy=\"150\" r=\"5\"/><circle cx=\"700\" cy=\"130\" r=\"6\"/><circle cx=\"660\" cy=\"300\" r=\"4\"/><circle cx=\"130\" cy=\"320\" r=\"4\"/></g><rect y=\"940\" width=\"800\" height=\"60\" fill=\"#0d0518\"/></svg>"};
+var KEY="cover-settings-"+CFG.slug;
+var st={sound:true,vol:80,reduce:false};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved){st.sound=saved.sound!==false;st.vol=Math.max(0,Math.min(100,+saved.vol||0));st.reduce=!!saved.reduce;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function applySettings(){
+  document.documentElement.classList.toggle("cover-reduce-motion",st.reduce);
+  var audios=document.querySelectorAll("audio");for(var i=0;i<audios.length;i++){audios[i].muted=!st.sound;audios[i].volume=st.vol/100;}
+  window.__coverSound={on:st.sound,volume:st.vol/100,reduceMotion:st.reduce};
+}
+var actx=null;
+function beep(){if(!st.sound||st.vol<=0)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=660;g.gain.value=(st.vol/100)*0.07;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+0.12);o.stop(actx.currentTime+0.13);}catch(e){}}
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button"))beep();},true);
+var bg=document.createElement("div");bg.id="coverBg";bg.setAttribute("aria-hidden","true");bg.innerHTML=CFG.svg;document.body.appendChild(bg);
+var icons=document.createElement("div");icons.id="coverIcons";
+icons.innerHTML='<button type="button" class="cover-ic" id="coverBook" aria-label="玩法指南" title="玩法指南"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffd95e" stroke-width="2"><path d="M12 5c-2-1.6-5-2-8-2v16c3 0 6 .4 8 2 2-1.6 5-2 8-2V3c-3 0-6 .4-8 2z"/><path d="M12 5v16"/></svg></button>'
+ +'<button type="button" class="cover-ic" id="coverGear" aria-label="設定" title="設定">⚙</button>';
+document.body.appendChild(icons);
+function makeModal(id,title){var m=document.createElement("div");m.className="cover-modal";m.id=id;
+ m.innerHTML='<div class="cover-panel" role="dialog" aria-label="'+title+'"><button type="button" class="cover-x" aria-label="關閉">✕</button><h2>'+title+'</h2><div class="cover-body"></div></div>';
+ document.body.appendChild(m);
+ m.addEventListener("click",function(e){if(e.target===m||e.target.closest(".cover-x"))m.classList.remove("open");});
+ return m;}
+var guideModal=makeModal("coverGuide","玩法指南");
+var setModal=makeModal("coverSettings","設定");
+function guideHTML(){
+  var det=document.querySelector("#app details");
+  if(det){var clone=det.cloneNode(true);var sum=clone.querySelector("summary");if(sum)sum.remove();
+    if(clone.textContent.trim().length>80)return clone.innerHTML;}
+  return CFG.guide.map(function(s){return "<h3>"+s[0]+"</h3><p>"+s[1]+"</p>";}).join("");
+}
+function openGuide(){guideModal.querySelector(".cover-body").innerHTML=guideHTML();setModal.classList.remove("open");guideModal.classList.add("open");}
+function renderSettings(){
+  var b=setModal.querySelector(".cover-body");
+  b.innerHTML=
+   '<div class="cover-row"><span>遊戲音效</span><button type="button" class="cover-toggle'+(st.sound?" on":"")+'" id="cvSound">'+(st.sound?"開啟":"關閉")+'</button></div>'
+  +'<div class="cover-row"><span>總音量</span><span class="cover-vol"><input type="range" id="cvVol" min="0" max="100" value="'+st.vol+'" aria-label="總音量"><b id="cvVolNum">'+st.vol+'%</b></span></div>'
+  +'<div class="cover-row"><span>減少動畫</span><button type="button" class="cover-toggle'+(st.reduce?" on":"")+'" id="cvReduce">'+(st.reduce?"開啟":"關閉")+'</button></div>'
+  +'<button type="button" class="cover-guidebtn" id="cvGuide">玩法指南</button>';
+  b.querySelector("#cvSound").onclick=function(){st.sound=!st.sound;save();applySettings();renderSettings();};
+  b.querySelector("#cvReduce").onclick=function(){st.reduce=!st.reduce;save();applySettings();renderSettings();};
+  b.querySelector("#cvGuide").onclick=openGuide;
+  var vol=b.querySelector("#cvVol");
+  vol.oninput=function(){st.vol=+vol.value;b.querySelector("#cvVolNum").textContent=st.vol+"%";save();applySettings();};
+  vol.onchange=function(){beep();};
+}
+icons.querySelector("#coverBook").onclick=openGuide;
+icons.querySelector("#coverGear").onclick=function(){renderSettings();guideModal.classList.remove("open");setModal.classList.add("open");};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){guideModal.classList.remove("open");setModal.classList.remove("open");}});
+var applying=false;
+function apply(){
+  if(applying)return;applying=true;
+  try{
+    var app=document.getElementById("app");
+    var home=!!(document.getElementById("nameInput")&&document.getElementById("codeInput"));
+    document.body.classList.toggle("cover-on",home);
+    if(home&&app){
+      var grid=app.querySelector(".home-grid,.homeGrid");
+      var actions=app.querySelector(".cover-actions");
+      if(!actions){actions=document.createElement("div");actions.className="cover-actions";}
+      if(grid&&actions.parentNode!==app||(grid&&actions.previousElementSibling!==grid)){
+        if(grid&&grid.parentNode)grid.parentNode.insertBefore(actions,grid.nextSibling);
+      }
+      var btns=app.querySelectorAll("button"),create=null,join=null,solo=null;
+      for(var i=0;i<btns.length;i++){var t=(btns[i].textContent||"").trim();
+        if(!create&&/^(建立房間|建立中)/.test(t))create=btns[i];
+        else if(!join&&/^(加入房間|加入中)/.test(t))join=btns[i];
+        else if(!solo&&t.indexOf("快速單人")>=0)solo=btns[i];}
+      [[create,"cover-create"],[join,"cover-join"],[solo,"cover-solo"]].forEach(function(pair){
+        var btn=pair[0];if(!btn)return;
+        if(!btn.classList.contains(pair[1]))btn.classList.add(pair[1]);
+        if(btn.parentNode!==actions)actions.appendChild(btn);
+      });
+      // keep order create, join, solo (only mutate when order differs)
+      var want=[create,join,solo].filter(Boolean);
+      var have=Array.prototype.slice.call(actions.children);
+      var same=have.length===want.length&&want.every(function(b,i){return have[i]===b;});
+      if(!same)want.forEach(function(btn){actions.appendChild(btn);});
+    }
+  }catch(e){}
+  applying=false;
+}
+applySettings();apply();
+var appEl=document.getElementById("app");
+if(appEl&&window.MutationObserver){var queued=false;
+  new MutationObserver(function(){if(queued||applying)return;queued=true;requestAnimationFrame(function(){queued=false;apply();});})
+  .observe(appEl,{childList:true,subtree:true});}
+setInterval(apply,1200);
+})();
+</script>
 </body>
 </html>
